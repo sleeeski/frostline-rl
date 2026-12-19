@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+runs/
+dist/
+
+# private working notes (journal, plan, handoff, original spec) and the agent guide
+notes/
+AGENTS.md
+.ruff_cache/

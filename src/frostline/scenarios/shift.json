@@ -1,0 +1,10 @@
+{
+  "name": "shift",
+  "laps": 3,
+  "base_mu": 1.0,
+  "timeout_s": 225.0,
+  "patches": [
+    {"name": "A crane", "s_start": 40.0, "s_end": 96.0, "mu": 0.5, "laps": [1, 2]},
+    {"name": "B lighthouse", "s_start": 228.0, "s_end": 284.0, "mu": 0.5, "laps": [3]}
+  ]
+}

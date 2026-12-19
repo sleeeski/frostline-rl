@@ -1,0 +1,941 @@
+[
+ {
+  "cell": "original",
+  "condition": {
+   "laps": 3,
+   "p_change": null,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 141.491,
+    "recoveries": 1.141
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 145.397
+   },
+   "spread_range": [
+    0.45,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 5.083,
+   "memory_value_se": 0.62
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.65,
+    "spread": 0.35,
+    "seconds": 135.563,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 136.071
+   },
+   "spread_range": [
+    0.35,
+    0.35
+   ],
+   "edge": [],
+   "memory_value_s": 0.707,
+   "memory_value_se": 0.153
+  }
+ },
+ {
+  "cell": "p0",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.0,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.465,
+    "spread": 0.535,
+    "seconds": 222.09,
+    "recoveries": 0.047
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 240.489
+   },
+   "spread_range": [
+    0.535,
+    0.535
+   ],
+   "edge": [],
+   "memory_value_s": 18.952,
+   "memory_value_se": 0.293
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 219.874,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.713
+   },
+   "spread_range": [
+    0.45,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 3.899,
+   "memory_value_se": 0.174
+  }
+ },
+ {
+  "cell": "base",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 229.242,
+    "recoveries": 1.516
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 240.503
+   },
+   "spread_range": [
+    0.45,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 12.5,
+   "memory_value_se": 0.878
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.65,
+    "spread": 0.35,
+    "seconds": 222.034,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.689
+   },
+   "spread_range": [
+    0.35,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 2.002,
+   "memory_value_se": 0.244
+  }
+ },
+ {
+  "cell": "p0.5",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.5,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 235.613,
+    "recoveries": 2.859
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 240.672
+   },
+   "spread_range": [
+    0.45,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 6.06,
+   "memory_value_se": 0.99
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.85,
+    "spread": 0.15,
+    "seconds": 223.548,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.684
+   },
+   "spread_range": [
+    0.0,
+    0.35
+   ],
+   "edge": [],
+   "memory_value_s": 0.084,
+   "memory_value_se": 0.059
+  }
+ },
+ {
+  "cell": "p0.75",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.75,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 0.7,
+    "m_icy": 0.55,
+    "spread": 0.15,
+    "seconds": 239.296,
+    "recoveries": 0.266
+   },
+   "blind": {
+    "level": 0.65,
+    "seconds": 240.942
+   },
+   "spread_range": [
+    0.1,
+    0.15
+   ],
+   "edge": [],
+   "memory_value_s": 1.162,
+   "memory_value_se": 0.372
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.93,
+    "spread": 0.07,
+    "seconds": 223.788,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.819
+   },
+   "spread_range": [
+    0.0,
+    0.07
+   ],
+   "edge": [],
+   "memory_value_s": -0.007,
+   "memory_value_se": 0.043
+  }
+ },
+ {
+  "cell": "p1",
+  "condition": {
+   "laps": 5,
+   "p_change": 1.0,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 0.65,
+    "m_icy": 0.65,
+    "spread": 0.0,
+    "seconds": 240.855,
+    "recoveries": 0.047
+   },
+   "blind": {
+    "level": 0.65,
+    "seconds": 240.855
+   },
+   "spread_range": [
+    0.0,
+    0.0
+   ],
+   "edge": [],
+   "memory_value_s": 0.0,
+   "memory_value_se": 0.0
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 1.0,
+    "spread": 0.0,
+    "seconds": 223.632,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.632
+   },
+   "spread_range": [
+    0.0,
+    0.07
+   ],
+   "edge": [],
+   "memory_value_s": 0.0,
+   "memory_value_se": 0.0
+  }
+ },
+ {
+  "cell": "early",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "early",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   2,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 0.93,
+    "m_icy": 0.55,
+    "spread": 0.38,
+    "seconds": 236.104,
+    "recoveries": 2.094
+   },
+   "blind": {
+    "level": 0.65,
+    "seconds": 245.646
+   },
+   "spread_range": [
+    0.38,
+    0.38
+   ],
+   "edge": [],
+   "memory_value_s": 10.601,
+   "memory_value_se": 0.861
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.7,
+    "spread": 0.3,
+    "seconds": 225.337,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 0.93,
+    "seconds": 225.994
+   },
+   "spread_range": [
+    0.23,
+    0.35
+   ],
+   "edge": [],
+   "memory_value_s": 1.384,
+   "memory_value_se": 0.216
+  }
+ },
+ {
+  "cell": "apex",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "apex",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   5,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.775,
+    "spread": 0.225,
+    "seconds": 217.189,
+    "recoveries": 0.406
+   },
+   "blind": {
+    "level": 0.775,
+    "seconds": 221.65
+   },
+   "spread_range": [
+    0.225,
+    0.225
+   ],
+   "edge": [],
+   "memory_value_s": 4.352,
+   "memory_value_se": 0.316
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.93,
+    "spread": 0.07,
+    "seconds": 212.356,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 212.586
+   },
+   "spread_range": [
+    0.07,
+    0.07
+   ],
+   "edge": [],
+   "memory_value_s": 0.235,
+   "memory_value_se": 0.05
+  }
+ },
+ {
+  "cell": "noise",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.1
+  },
+  "react_setting": [
+   2,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.7,
+    "spread": 0.3,
+    "seconds": 238.858,
+    "recoveries": 0.688
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 240.503
+   },
+   "spread_range": [
+    0.3,
+    0.3
+   ],
+   "edge": [],
+   "memory_value_s": 1.725,
+   "memory_value_se": 0.413
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.85,
+    "spread": 0.15,
+    "seconds": 224.831,
+    "recoveries": 0.047
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 226.151
+   },
+   "spread_range": [
+    0.15,
+    0.15
+   ],
+   "edge": [],
+   "memory_value_s": 2.089,
+   "memory_value_se": 0.455
+  }
+ },
+ {
+  "cell": "early-noise",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "early",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.1
+  },
+  "react_setting": [
+   2,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.65,
+    "spread": 0.35,
+    "seconds": 244.358,
+    "recoveries": 1.125
+   },
+   "blind": {
+    "level": 0.65,
+    "seconds": 245.646
+   },
+   "spread_range": [
+    0.28,
+    0.525
+   ],
+   "edge": [],
+   "memory_value_s": 1.324,
+   "memory_value_se": 0.321
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.85,
+    "spread": 0.15,
+    "seconds": 227.745,
+    "recoveries": 0.016
+   },
+   "blind": {
+    "level": 0.93,
+    "seconds": 228.229
+   },
+   "spread_range": [
+    0.0,
+    0.15
+   ],
+   "edge": [],
+   "memory_value_s": 1.122,
+   "memory_value_se": 0.332
+  }
+ },
+ {
+  "cell": "apex-noise",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "apex",
+   "mu": 0.5,
+   "recover_s": 3.0,
+   "obs_noise": 0.1
+  },
+  "react_setting": [
+   3,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.775,
+    "spread": 0.225,
+    "seconds": 218.276,
+    "recoveries": 0.297
+   },
+   "blind": {
+    "level": 0.775,
+    "seconds": 221.65
+   },
+   "spread_range": [
+    0.225,
+    0.225
+   ],
+   "edge": [],
+   "memory_value_s": 2.978,
+   "memory_value_se": 0.291
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.93,
+    "spread": 0.07,
+    "seconds": 212.753,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 212.857
+   },
+   "spread_range": [
+    0.0,
+    0.07
+   ],
+   "edge": [],
+   "memory_value_s": 0.189,
+   "memory_value_se": 0.056
+  }
+ },
+ {
+  "cell": "lock1",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 1.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 226.211,
+    "recoveries": 1.516
+   },
+   "blind": {
+    "level": 1.075,
+    "seconds": 235.086
+   },
+   "spread_range": [
+    0.45,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 9.46,
+   "memory_value_se": 0.45
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.65,
+    "spread": 0.35,
+    "seconds": 222.034,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.689
+   },
+   "spread_range": [
+    0.35,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 2.002,
+   "memory_value_se": 0.244
+  }
+ },
+ {
+  "cell": "lock6",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 6.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 233.789,
+    "recoveries": 1.516
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 240.925
+   },
+   "spread_range": [
+    0.15,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 9.219,
+   "memory_value_se": 1.452
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.65,
+    "spread": 0.35,
+    "seconds": 222.034,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.689
+   },
+   "spread_range": [
+    0.35,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 2.002,
+   "memory_value_se": 0.244
+  }
+ },
+ {
+  "cell": "mu0.3",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "zone",
+   "mu": 0.3,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   5,
+   0.15
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.28,
+    "spread": 0.72,
+    "seconds": 254.211,
+    "recoveries": 3.469
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 270.77
+   },
+   "spread_range": [
+    0.72,
+    0.72
+   ],
+   "edge": [
+    "m_icy"
+   ],
+   "memory_value_s": 17.806,
+   "memory_value_se": 1.043
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.28,
+    "spread": 0.72,
+    "seconds": 255.768,
+    "recoveries": 3.469
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 275.0
+   },
+   "spread_range": [
+    0.72,
+    0.72
+   ],
+   "edge": [
+    "m_icy"
+   ],
+   "memory_value_s": 20.529,
+   "memory_value_se": 1.132
+  }
+ },
+ {
+  "cell": "mu0.7",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.25,
+   "onset": "zone",
+   "mu": 0.7,
+   "recover_s": 3.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.15
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 0.93,
+    "m_icy": 0.775,
+    "spread": 0.155,
+    "seconds": 212.465,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 0.85,
+    "seconds": 214.647
+   },
+   "spread_range": [
+    0.155,
+    0.23
+   ],
+   "edge": [],
+   "memory_value_s": 2.624,
+   "memory_value_se": 0.184
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.93,
+    "spread": 0.07,
+    "seconds": 210.259,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 210.297
+   },
+   "spread_range": [
+    0.07,
+    0.07
+   ],
+   "edge": [],
+   "memory_value_s": 0.092,
+   "memory_value_se": 0.018
+  }
+ },
+ {
+  "cell": "positive",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.0,
+   "onset": "apex",
+   "mu": 0.5,
+   "recover_s": 6.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   5,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.775,
+    "spread": 0.225,
+    "seconds": 215.719,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 0.775,
+    "seconds": 221.963
+   },
+   "spread_range": [
+    0.225,
+    0.425
+   ],
+   "edge": [],
+   "memory_value_s": 6.232,
+   "memory_value_se": 0.033
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.93,
+    "spread": 0.07,
+    "seconds": 212.413,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 212.815
+   },
+   "spread_range": [
+    0.07,
+    0.07
+   ],
+   "edge": [],
+   "memory_value_s": 0.353,
+   "memory_value_se": 0.059
+  }
+ },
+ {
+  "cell": "positive-zone",
+  "condition": {
+   "laps": 5,
+   "p_change": 0.0,
+   "onset": "zone",
+   "mu": 0.5,
+   "recover_s": 6.0,
+   "obs_noise": 0.0
+  },
+  "react_setting": [
+   1,
+   0.35
+  ],
+  "plan": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.465,
+    "spread": 0.535,
+    "seconds": 222.231,
+    "recoveries": 0.047
+   },
+   "blind": {
+    "level": 0.7,
+    "seconds": 240.911
+   },
+   "spread_range": [
+    0.535,
+    0.535
+   ],
+   "edge": [],
+   "memory_value_s": 19.702,
+   "memory_value_se": 0.535
+  },
+  "react": {
+   "best": {
+    "m_dry": 1.0,
+    "m_icy": 0.55,
+    "spread": 0.45,
+    "seconds": 219.874,
+    "recoveries": 0.0
+   },
+   "blind": {
+    "level": 1.0,
+    "seconds": 223.713
+   },
+   "spread_range": [
+    0.45,
+    0.45
+   ],
+   "edge": [],
+   "memory_value_s": 3.899,
+   "memory_value_se": 0.174
+  }
+ }
+]

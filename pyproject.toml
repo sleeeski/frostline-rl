@@ -1,7 +1,7 @@
 [project]
 name = "frostline"
 version = "0.1.0"
-description = "Deterministic 16-bit pseudo-3D kart racing simulation and RL research environment"
+description = "A pixel-art kart racer with shifting ice, and a PPO study of whether an agent learns when its memory is lying"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = ["numpy>=2.0,<3", "pygame-ce>=2.5,<3"]

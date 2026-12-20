@@ -1,6 +1,6 @@
 """Hand-tuned drivers: how much SHOULD a driver trust last lap's memory?
 
-For every setting (scripts/study.py), SCRIPTED trust plans (rl.baselines.TrustPlanThrottle)
+For every setting (scripts/settings.py), SCRIPTED trust plans (rl.baselines.TrustPlanThrottle)
 race the setting's own training-distribution schedules. Never the eval seeds. Three stages:
 
   1. react tuning   the reaction thresholds (ticks x shortfall), tuned per setting on VALIDATION_SEEDS
@@ -21,20 +21,19 @@ docs/results/normative.md and normative_summary.json. Optima on a grid edge are 
 from __future__ import annotations
 
 import json
-import math
 import os
 import statistics
 import sys
 from multiprocessing import Pool
-from pathlib import Path
+
+from settings import CELLS, DOCS, ROOT
+from stats import paired
 
 from frostline.rl.baselines import TrustPlanThrottle
 from frostline.rl.evaluate import CONFIRM_SEEDS, VALIDATION_SEEDS, code_hash, run_race
 from frostline.track import harbour_circuit
-from study import CELLS     # the experimental settings, defined once
 
-ROOT = Path(__file__).resolve().parents[1]
-RUNS, DOCS = ROOT / "runs" / "normative", ROOT / "docs" / "results"
+RUNS = ROOT / "runs" / "normative"
 LEVELS = (0.28, 0.37, 0.465, 0.55, 0.65, 0.70, 0.775, 0.85, 0.93, 1.0, 1.075, 1.15)
 M_DRY = tuple(x for x in LEVELS if x >= 0.55)
 GRID = [(d, i) for d in M_DRY for i in LEVELS if i <= d]        # includes every m_dry = m_icy
@@ -87,11 +86,6 @@ def run(jobs, workers, label):
             if k % 100 == 0 or k == len(jobs):
                 print(f"  [{k}/{len(jobs)}]", flush=True)
     return out
-
-
-def paired(a: list[float], b: list[float]) -> tuple[float, float]:
-    d = [x - y for x, y in zip(a, b)]
-    return statistics.fmean(d), statistics.stdev(d) / math.sqrt(len(d))
 
 
 def best_react(trials: list[dict]) -> tuple[int, float]:

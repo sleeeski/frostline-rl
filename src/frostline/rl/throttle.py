@@ -24,6 +24,10 @@ then two race-state features a driver always knows:
     "on"        the memory from the previous laps (see memory.py)
     "masked"    evidence and valid bits always 0; distances are kept
     "shuffled"  the real table, entries permuted between bends once per episode
+
+``corrupt`` (training only) hides real entries: from lap 2, each bend's entry is replaced with chance
+``corrupt_p`` per lap, by "unmeasured" ("drop": evidence and valid 0) or by "dry" ("lie": evidence 0,
+valid 1). It reads no grip: which entries are replaced is a seeded coin, independent of the ice.
                 (an evaluation diagnostic: does the spatial association matter?)
 """
 from __future__ import annotations
@@ -38,7 +42,6 @@ from ..env import OBS_SCALE, Box, FrostlineEnv
 from .memory import DISTANCE_SCALE, GripMemory
 
 DEMANDS = (-1.0, 0.0, 1.0)
-ACTION_NAMES = ("brake", "coast", "accelerate")
 MEMORY_NAMES = ("bend_distance", "bend_evidence", "bend_valid",
                 "next_bend_distance", "next_bend_evidence", "next_bend_valid")
 RACE_NAMES = ("recovery_lock", "lap")
@@ -63,20 +66,26 @@ class ThrottleEnv(FrostlineEnv):
     observation_space = Box(-1.0, 1.0, (len(OBS_NAMES),))
     action_space = Discrete(len(DEMANDS))
 
-    def __init__(self, scenario="random", seed: int = 0, memory: str = "on", **kwargs):
+    def __init__(self, scenario="random", seed: int = 0, memory: str = "on", corrupt: str | None = None,
+                 corrupt_p: float = 0.0, **kwargs):
         if memory not in MEMORY_MODES:
             raise ValueError(f"memory must be one of {MEMORY_MODES}, got {memory!r}")
-        self.memory_mode = memory
+        if corrupt not in (None, "drop", "lie") or not 0.0 <= corrupt_p <= 1.0:
+            raise ValueError(f"corrupt must be None, 'drop' or 'lie' with corrupt_p in [0, 1], got "
+                             f"{corrupt!r}, {corrupt_p!r}")
+        self.memory_mode, self.corrupt, self.corrupt_p = memory, corrupt, corrupt_p
         super().__init__(scenario, seed, **kwargs)
         self.memory = GripMemory(self.track)
         self._steerer = PursuitDriver(self.track)
         self._order = list(range(len(self.memory.names)))
+        self._hidden = [False] * len(self.memory.names)
         self.recorder, self.memory_tables = None, []
 
     def _seed_streams(self, seed: int) -> None:
         super()._seed_streams(seed)
         self._shuffle_rng = np.random.default_rng(np.random.SeedSequence([seed, 0x5F]))
         self._sensor_rng = np.random.default_rng(np.random.SeedSequence([seed, 0x5E]))
+        self._corrupt_rng = np.random.default_rng(np.random.SeedSequence([seed, 0x5D]))
 
     def reset(self, seed: int | None = None, options: dict | None = None):
         obs, info = super().reset(seed, options)
@@ -85,6 +94,7 @@ class ThrottleEnv(FrostlineEnv):
         self._laps_seen, self._v0 = 0, 0.0
         n = len(self.memory.names)
         self._order = list(range(n))
+        self._hidden = [False] * n
         if self.memory_mode == "shuffled":      # a derangement: no bend keeps its own entry
             shift = int(self._shuffle_rng.integers(1, n))
             perm = self._shuffle_rng.permutation(n).tolist()
@@ -109,6 +119,11 @@ class ThrottleEnv(FrostlineEnv):
             raise RuntimeError("call reset() before step(), and after an episode has ended")
         return self._decide(max(-1.0, min(1.0, float(demand))))
 
+    @property
+    def snapshot(self):
+        """The public ``Snapshot`` of the current tick: what scripted drivers read."""
+        return self._world.snapshot
+
     def record(self, driver_name: str):
         """Record every tick of the episode just reset into a ``Recording``
         (call right after ``reset``; read it with ``recorder.finish()``)."""
@@ -123,8 +138,16 @@ class ThrottleEnv(FrostlineEnv):
         m, n = self.memory, len(self.memory.names)
         if self.memory_mode == "masked":
             return (0.0,) * n, (False,) * n
-        return (tuple(m.value[self._order[i]] for i in range(n)),
-                tuple(m.valid[self._order[i]] for i in range(n)))
+        shown = [((0.0, self.corrupt == "lie") if self._hidden[i]
+                  else (m.value[self._order[i]], m.valid[self._order[i]])) for i in range(n)]
+        return tuple(e for e, _ in shown), tuple(v for _, v in shown)
+
+    def _entry(self, i: int) -> tuple[float, float]:
+        """(evidence, valid) shown for bend ``i``, after shuffling and corruption."""
+        if self._hidden[i]:
+            return (0.0, 1.0) if self.corrupt == "lie" else (0.0, 0.0)
+        a = self._order[i]
+        return (self.memory.value[a], 1.0) if self.memory.valid[a] else (0.0, 0.0)
 
     def _decide(self, demand: float):
         steer = self._steerer.steer
@@ -146,6 +169,8 @@ class ThrottleEnv(FrostlineEnv):
         if len(w.lap_ticks) > self._laps_seen:
             self._laps_seen = len(w.lap_ticks)
             self.memory.end_lap()
+            if self.corrupt is not None:
+                self._hidden = (self._corrupt_rng.random(len(self._hidden)) < self.corrupt_p).tolist()
             if self.recorder is not None:
                 self.memory_tables.append(self.shown_table())
         if self.recorder is not None:
@@ -157,9 +182,7 @@ class ThrottleEnv(FrostlineEnv):
         if self.memory_mode == "masked":
             e1 = v1 = e2 = v2 = 0.0
         else:
-            a, b = self._order[i], self._order[j]
-            e1, v1 = (m.value[a], 1.0) if m.valid[a] else (0.0, 0.0)
-            e2, v2 = (m.value[b], 1.0) if m.valid[b] else (0.0, 0.0)
+            (e1, v1), (e2, v2) = self._entry(i), self._entry(j)
         return np.array([min(d1 / DISTANCE_SCALE, 1.0), e1, v1,
                          min(d2 / DISTANCE_SCALE, 1.0), e2, v2], np.float32)
 

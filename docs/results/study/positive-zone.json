@@ -11,52 +11,47 @@
  "memory_runs": [
   {
    "seed": 0,
-   "R": 2.2437779017857142,
-   "R_lap": 62.82578125,
-   "uses": true,
+   "shuffle_cost_per_bend": 2.2437779017857142,
+   "shuffle_cost_per_race": 62.82578125,
+   "uses_memory": true,
    "trust": -1.3575073885681692,
-   "total": 231.32669270833333,
-   "adj": -59.64075520833333
+   "race_time": 231.32669270833333
   },
   {
    "seed": 1,
-   "R": 2.4192847842261904,
-   "R_lap": 67.73997395833334,
-   "uses": true,
+   "shuffle_cost_per_bend": 2.4192847842261904,
+   "shuffle_cost_per_race": 67.73997395833334,
+   "uses_memory": true,
    "trust": -1.6035149538194902,
-   "total": 222.921484375,
-   "adj": -29.294010416666673
+   "race_time": 222.921484375
   },
   {
    "seed": 2,
-   "R": 2.196516927083333,
-   "R_lap": 61.50247395833334,
-   "uses": true,
+   "shuffle_cost_per_bend": 2.196516927083333,
+   "shuffle_cost_per_race": 61.50247395833334,
+   "uses_memory": true,
    "trust": -1.66421242799476,
-   "total": 223.425,
-   "adj": -32.81197916666667
+   "race_time": 223.425
   },
   {
    "seed": 3,
-   "R": 2.221944754464286,
-   "R_lap": 62.214453125,
-   "uses": true,
+   "shuffle_cost_per_bend": 2.221944754464286,
+   "shuffle_cost_per_race": 62.214453125,
+   "uses_memory": true,
    "trust": -2.37298433435504,
-   "total": 227.17591145833333,
-   "adj": -44.310416666666654
+   "race_time": 227.17591145833333
   },
   {
    "seed": 4,
-   "R": 2.1636253720238097,
-   "R_lap": 60.58151041666667,
-   "uses": true,
+   "shuffle_cost_per_bend": 2.1636253720238097,
+   "shuffle_cost_per_race": 60.58151041666667,
+   "uses_memory": true,
    "trust": -2.207919461081129,
-   "total": 228.36979166666666,
-   "adj": -54.35611979166667
+   "race_time": 228.36979166666666
   }
  ],
  "masked_runs": [],
- "R": {
+ "shuffle_cost_per_bend": {
   "interval": [
    2.2490299479166667,
    2.125195049190613,
@@ -64,7 +59,7 @@
   ],
   "verdict": "supported (above SESOI)"
  },
- "R_lap": {
+ "shuffle_cost_per_race": {
   "interval": [
    62.97283854166667,
    59.50546137733717,
@@ -80,18 +75,14 @@
   ],
   "verdict": "opposite direction"
  },
- "V": {
-  "interval": null,
-  "verdict": "not enough seeds"
- },
- "use_rate": [
+ "seeds_using_memory": [
   5,
   5
  ],
  "normative": {
-  "R": 0.5107747395833334,
-  "R_lap": 14.301692708333336,
-  "uses": true,
+  "shuffle_cost_per_bend": 0.5107747395833334,
+  "shuffle_cost_per_race": 14.301692708333336,
+  "uses_memory": true,
   "trust": 0.8238454813773615
  }
 }

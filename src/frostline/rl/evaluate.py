@@ -1,6 +1,10 @@
-"""Paired, counterbalanced evaluation on held-out schedules.
+"""Racing a driver and measuring each bend.
 
-For every evaluation seed, four races are run from the same start:
+The experiment uses ``run_race`` and ``measure``: scripts/study.py races every driver on test races
+drawn at each setting's own chance of the ice moving, and keeps the per-bend measurements below.
+
+``evaluate`` is the paired protocol of the original 3-lap study, kept for the tests and
+scripts/belief_study.py. For every evaluation seed, four races are run from the same start:
     stable / shift       identical laps 1-2, different ice on the last lap
     forward / reverse    the change A -> B and its mirror B -> A
 Schedules come from the held-out ``eval`` pool, whose bend pairs never occur in
@@ -39,8 +43,8 @@ VALIDATION_SEEDS = tuple(range(200, 264))   # train pool: for any choice a study
                                             # EVAL_SEEDS are never used to tune
 CONFIRM_SEEDS = tuple(range(300, 364))      # train pool, never used to choose: re-measures what was
                                             # chosen on VALIDATION_SEEDS, free of selection bias
-BRAKE_DEMAND = -0.25                    # demand at or below this counts as braking, so the
-                                        # small corrections of a continuous driver do not
+BRAKE_DEMAND = -0.25                    # demand at or below this counts as braking; the small
+                                        # corrections of a continuous driver do not count
 APPROACH_M = 30.0                       # a bend's sector starts this far before its zone
 BRAKE_WINDOW_M = 60.0                   # braking onset is searched from here on, but never
                                         # before the end of the previous bend's zone
@@ -72,7 +76,7 @@ def run_race(agent, scenario: Scenario, seed: int, memory: str = "on",
         agent.bind_scenario(scenario)
     agent.reset()
     while True:
-        a = agent.act(obs, env._world.snapshot)
+        a = agent.act(obs, env.snapshot)
         if isinstance(a, (float, np.floating)):
             obs, _, term, trunc, _ = env.step_demand(a)
         else:
@@ -85,20 +89,75 @@ def run_race(agent, scenario: Scenario, seed: int, memory: str = "on",
     return race, (rec if record else None), env.memory_tables
 
 
+class _Trace:
+    """Per-tick arrays of one recorded race, indexed by tick."""
+
+    def __init__(self, rec: Recording):
+        self.snaps = rec.snapshots
+        self.speed = np.array([s.speed for s in self.snaps])
+        self.demand = np.concatenate(([0.0], rec.actions[:, 1]))   # command leading INTO each tick
+        self.locked = np.array([s.recovering for s in self.snaps])
+        self.reached = np.maximum.accumulate(np.array([s.progress for s in self.snaps]))
+
+    def first(self, at: float) -> int | None:
+        """First tick at which the kart has reached race distance ``at`` (None: never)."""
+        k = int(np.searchsorted(self.reached, at))
+        return k if k < len(self.snaps) else None
+
+    def stop(self, k1: int | None) -> int:
+        """End (exclusive) of a search that runs up to tick ``k1``, or to the end of the race."""
+        return k1 if k1 is not None else len(self.snaps)
+
+    def braking(self, k: int) -> bool:
+        """The driver brakes into tick ``k`` (recovery-locked ticks never count)."""
+        return self.demand[k] <= BRAKE_DEMAND and not self.locked[k]
+
+
+def _braking_onset(tr: _Trace, w0: int | None, k1: int | None, a: float, length: float) -> float | None:
+    """Metres before the zone start ``a`` at which braking first starts after tick ``w0``
+    (< 0: inside the zone)."""
+    if w0 is None:
+        return None
+    for k in range(w0 + 1, tr.stop(k1)):
+        if tr.braking(k):
+            s = tr.snaps[k].s
+            return round(a - s if abs(s - a) < length / 2 else a - (s - length), 2)
+    return None
+
+
+def _ice_to_brake(tr: _Trace, sc: Scenario, name: str, lap: int, base: float,
+                  k1: int | None) -> float | None:
+    """Seconds from first contact with this lap's ice on bend ``name`` to first braking.
+    The evaluator may read the schedule; the policy never does."""
+    patch = next((p for p in sc.patches if p.name == name and lap in p.laps), None)
+    if patch is None:
+        return None
+    k_ice = tr.first(base + patch.s_start)
+    if k_ice is None:
+        return None
+    k = next((k for k in range(k_ice, tr.stop(k1)) if tr.braking(k)), None)
+    return None if k is None else round((k - k_ice) / PHYSICS_HZ, 4)
+
+
+def _min_speed(tr: _Trace, k_in: int | None, k1: int | None) -> float | None:
+    """Slowest speed (m/s) between entering the zone and leaving it."""
+    if k_in is None or tr.stop(k1) <= k_in:
+        return None
+    return round(float(tr.speed[k_in:tr.stop(k1)].min()), 3)
+
+
+def _recoveries(tr: _Trace, k0: int | None, k1: int | None) -> int:
+    """Recoveries between the start of the bend's sector and the end of its zone."""
+    if k0 is None:
+        return 0
+    return sum(EV_RECOVER in tr.snaps[k].events for k in range(k0, tr.stop(k1)))
+
+
 def measure(rec: Recording, tables, names, bounds, agent: str, memory: str, seed: int,
             length: float) -> Race:
     snaps, sc = rec.snapshots, rec.scenario
     end = snaps[-1]
-    progress = np.array([s.progress for s in snaps])
-    speed = np.array([s.speed for s in snaps])
-    demand = np.concatenate(([0.0], rec.actions[:, 1]))     # command leading INTO each tick
-    locked = np.array([s.recovering for s in snaps])
-    reached = np.maximum.accumulate(progress)
-
-    def first(at: float) -> int | None:
-        k = int(np.searchsorted(reached, at))
-        return k if k < len(snaps) else None
-
+    tr = _Trace(rec)
     kind = "shift" if "shift" in sc.name else "stable" if "stable" in sc.name else "-"
     race = Race(agent, memory, seed, kind, "reverse" in sc.name, sc.name, end.finished,
                 end.timed_out, end.elapsed_ticks / PHYSICS_HZ, end.excursions,
@@ -108,43 +167,17 @@ def measure(rec: Recording, tables, names, bounds, agent: str, memory: str, seed
         base = (lap - 1) * length
         shown = tables[lap - 1] if lap - 1 < len(tables) else None
         for i, (name, (a, b)) in enumerate(zip(names, bounds)):
-            k0, k_in, k1 = first(base + a - APPROACH_M), first(base + a), first(base + b)
-            onset = None
+            k0, k_in, k1 = tr.first(base + a - APPROACH_M), tr.first(base + a), tr.first(base + b)
             prev_end = bounds[i - 1][1] - (length if i == 0 else 0.0)
-            w0 = first(base + max(a - BRAKE_WINDOW_M, prev_end))      # not the previous bend's braking
-            if w0 is not None:
-                stop = k1 if k1 is not None else len(snaps)
-                for k in range(w0 + 1, stop):
-                    if demand[k] <= BRAKE_DEMAND and not locked[k]:
-                        onset = round(a - snaps[k].s if abs(snaps[k].s - a) < length / 2
-                                      else a - (snaps[k].s - length), 2)
-                        break
-            # ice on this lap and bend (the evaluator may read the schedule; the policy never does)
-            patch = next((p for p in sc.patches if p.name == name and lap in p.laps), None)
-            to_brake = None
-            if patch is not None:
-                k_ice = first(base + patch.s_start)
-                if k_ice is not None:
-                    stop = k1 if k1 is not None else len(snaps)
-                    k = next((k for k in range(k_ice, stop) if demand[k] <= BRAKE_DEMAND and not locked[k]), None)
-                    to_brake = None if k is None else round((k - k_ice) / PHYSICS_HZ, 4)
-            min_speed = None
-            if k_in is not None:
-                stop = k1 if k1 is not None else len(snaps)
-                if stop > k_in:
-                    min_speed = round(float(speed[k_in:stop].min()), 3)
-            recovered = 0
-            if k0 is not None:
-                stop = k1 if k1 is not None else len(snaps)
-                recovered = sum(EV_RECOVER in snaps[k].events for k in range(k0, stop))
+            w0 = tr.first(base + max(a - BRAKE_WINDOW_M, prev_end))   # not the previous bend's braking
             race.bends.append({
                 "lap": lap, "bend": name, "icy": sc.mu_at((a + b) / 2, lap) < 1.0,
                 "sector_s": None if k0 is None or k1 is None else (k1 - k0) / PHYSICS_HZ,
-                "approach_speed": None if k_in is None else round(float(speed[k_in]), 3),
-                "braking_onset_m": onset,       # metres before the zone start (< 0: inside)
-                "min_speed": min_speed,         # slowest point inside the zone (m/s)
-                "ice_to_brake_s": to_brake,     # icy bend only: first ice contact to first braking
-                "recoveries": recovered,
+                "approach_speed": None if k_in is None else round(float(tr.speed[k_in]), 3),
+                "braking_onset_m": _braking_onset(tr, w0, k1, a, length),
+                "min_speed": _min_speed(tr, k_in, k1),
+                "ice_to_brake_s": _ice_to_brake(tr, sc, name, lap, base, k1),   # icy bend only
+                "recoveries": _recoveries(tr, k0, k1),
                 "evidence": None if shown is None else round(shown[0][i], 4),
                 "valid": None if shown is None else bool(shown[1][i]),
             })
@@ -159,10 +192,10 @@ def _changed(sc: Scenario) -> tuple[set[str], set[str]]:
 
 
 def evaluate(make_agent: Callable[[], object], seeds=EVAL_SEEDS, memory: str = "on",
-             split: str = "eval", laps: int = 3, condition: Condition | None = None) -> dict:
+             split: str = "eval", condition: Condition | None = None) -> dict:
     """Paired stable/shift races, forward and reversed, for every seed. ``condition`` sets
     the knobs of the schedules; by default the original study."""
-    condition = condition or Condition(laps=laps)
+    condition = condition or Condition()
     races, pairs = [], []
     for seed in seeds:
         for reverse in (False, True):
@@ -240,7 +273,7 @@ def code_hash(learned: bool = True) -> str:
     learned=False so is the PPO code, which scripted drivers never run. Two results with
     the same hash and the same agent came from the same evaluation code, committed or not."""
     root = Path(__file__).resolve().parents[1]
-    skip = {"app.py", "cli.py", "headless.py", "sound.py", "report.py"}     # report.py: tables only
+    skip = {"app.py", "cli.py", "headless.py", "sound.py"}
     if not learned:
         skip.add("ppo.py")
     h = hashlib.sha256()

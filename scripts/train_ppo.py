@@ -57,10 +57,15 @@ def main() -> None:
     g.add_argument("--ice-mu", type=float, default=0.5, help="grip on ice (dry is 1.0)")
     g.add_argument("--recover-s", type=float, default=RECOVER_S, help="seconds a crash locks the controls")
     g.add_argument("--obs-noise", type=float, default=0.0, help="sensor noise (scaled units)")
+    g.add_argument("--ice-laps", type=int, default=None, help="laps after this one are dry (needs --p-change)")
+    p.add_argument("--corrupt", choices=("drop", "lie"), default=None,
+                   help="training only: hide memory entries as unmeasured (drop) or as dry (lie)")
+    p.add_argument("--corrupt-p", type=float, default=0.0, help="chance per bend and lap of hiding an entry")
     p.add_argument("--checkpoint-every", type=int, default=50)
     p.add_argument("--out", type=Path, default=None)
     args = p.parse_args()
-    condition = Condition(args.laps, args.p_change, args.onset, args.ice_mu, args.recover_s, args.obs_noise)
+    condition = Condition(args.laps, args.p_change, args.onset, args.ice_mu, args.recover_s, args.obs_noise,
+                          args.ice_laps)
     if condition != Condition() and args.scenario != "random":
         p.error("the condition options apply to random training schedules only")
     if args.out is None:
@@ -85,7 +90,8 @@ def main() -> None:
     agent = Agent()
     optimizer = torch.optim.Adam(agent.parameters(), lr=args.lr)
     source = condition if args.scenario == "random" and condition != Condition() else args.scenario
-    envs = VectorThrottleEnv(args.num_envs, scenario=source, seed=args.seed, memory=args.memory)
+    envs = VectorThrottleEnv(args.num_envs, scenario=source, seed=args.seed, memory=args.memory,
+                             corrupt=args.corrupt, corrupt_p=args.corrupt_p)
     obs = envs.reset()
     start = time.perf_counter()
 

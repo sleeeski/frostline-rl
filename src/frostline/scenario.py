@@ -124,7 +124,7 @@ def ice_extent(zone: str, onset: str = "zone") -> tuple[float, float]:
 def random_scenario(seed: int, split: str = "train", kind: str | None = None, reverse: bool = False,
                     laps: int = 3, mu: float = 0.5, obs_noise: float = 0.0, *,
                     p_change: float | None = None, onset: str = "zone",
-                    recover_s: float = RECOVER_S) -> Scenario:
+                    recover_s: float = RECOVER_S, ice_laps: int | None = None) -> Scenario:
     """Two icy bends for laps 1..laps-1. On the last lap a "stable" schedule keeps
     them and a "shift" schedule moves the ice to two other bends.
 
@@ -137,7 +137,8 @@ def random_scenario(seed: int, split: str = "train", kind: str | None = None, re
     1 redraws every lap, so last lap's ice says nothing about this lap's beyond the
     base rate. ``onset``, ``mu`` and
     ``recover_s`` set where the ice lies in a bend, how slippery it is and how long a
-    crash locks the controls. The defaults are the original study, drawn identically."""
+    crash locks the controls. ``ice_laps`` (with ``p_change`` only): laps after this one are dry. The
+    defaults are the original study, drawn identically."""
     if kind not in (None, "stable", "shift"):
         raise ValueError(f"kind must be stable or shift, got {kind!r}")
     if split not in POOLS:
@@ -146,6 +147,8 @@ def random_scenario(seed: int, split: str = "train", kind: str | None = None, re
         raise ValueError("a schedule needs at least two laps")
     if p_change is not None and not 0.0 <= p_change <= 1.0:
         raise ValueError(f"p_change must be in [0, 1], got {p_change}")
+    if ice_laps is not None and (p_change is None or not 1 <= ice_laps <= laps):
+        raise ValueError(f"ice_laps needs p_change and must be in [1, {laps}], got {ice_laps}")
     rng = np.random.default_rng(np.random.SeedSequence([int(seed), tuple(POOLS).index(split)]))
     pool = POOLS[split]
     # every draw happens whatever the options are, or the pairs would not match
@@ -169,6 +172,8 @@ def random_scenario(seed: int, split: str = "train", kind: str | None = None, re
             change = rng.random() < p_change
             pick = pool[int(rng.integers(len(pool)))]       # independent of the current pair
             per_lap.append(pick if change else per_lap[-1])
+        if ice_laps is not None:
+            per_lap = [pair if lap <= ice_laps else frozenset() for lap, pair in enumerate(per_lap, 1)]
         return Scenario(f"{split}-p{p_change:g}-{seed}", laps, timeout_s=timeout, obs_noise=obs_noise,
                         patches=patches(per_lap), recover_s=recover_s)
 
@@ -200,17 +205,20 @@ class Condition:
     mu: float = 0.5
     recover_s: float = RECOVER_S
     obs_noise: float = 0.0
+    ice_laps: int | None = None
 
     def __post_init__(self):
         if self.onset not in ONSETS:
             raise ValueError(f"onset must be one of {ONSETS}, got {self.onset!r}")
         random_scenario(0, laps=self.laps, mu=self.mu, obs_noise=self.obs_noise,     # validates
-                        p_change=self.p_change, onset=self.onset, recover_s=self.recover_s)
+                        p_change=self.p_change, onset=self.onset, recover_s=self.recover_s,
+                        ice_laps=self.ice_laps)
 
     def draw(self, seed: int, split: str = "train", kind: str | None = None,
              reverse: bool = False) -> Scenario:
         return random_scenario(seed, split, kind, reverse, self.laps, self.mu, self.obs_noise,
-                               p_change=self.p_change, onset=self.onset, recover_s=self.recover_s)
+                               p_change=self.p_change, onset=self.onset, recover_s=self.recover_s,
+                               ice_laps=self.ice_laps)
 
     @property
     def name(self) -> str:
@@ -228,6 +236,8 @@ class Condition:
             parts.append(f"lock{self.recover_s:g}")
         if self.obs_noise:
             parts.append(f"noise{self.obs_noise:g}")
+        if self.ice_laps is not None:
+            parts.append(f"ice{self.ice_laps}")
         return "-".join(parts) or "default"
 
     def to_dict(self) -> dict:

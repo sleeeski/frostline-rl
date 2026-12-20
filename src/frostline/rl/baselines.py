@@ -1,5 +1,5 @@
-"""Scripted throttle drivers for the evaluation harness. All are SCRIPTED and
-must be credited as such. They read the public snapshot and, for the memory
+"""Scripted throttle drivers for the evaluation harness. None of these is learned;
+results label them SCRIPTED. They read the public snapshot and, for the memory
 driver, the memory channels of the observation; none of them reads grip.
 
 Agent protocol (learned policies implement the same two methods):
@@ -10,7 +10,6 @@ Agent protocol (learned policies implement the same two methods):
 """
 from __future__ import annotations
 
-
 from ..controller import PursuitDriver, speed_plan
 from ..dynamics import PARAMS
 from ..track import Track
@@ -20,7 +19,7 @@ from .throttle import OBS_NAMES
 
 _I = {name: OBS_NAMES.index(name) for name in OBS_NAMES}
 _SCALE = dict(zip(BASE_OBS, OBS_SCALE))
-MARGIN = 0.93           # plan a little inside a believed grip (not the hedge, as the baseline)
+MARGIN = 0.93           # the memory plan drives a little inside the grip it believes
 ICE_EVIDENCE = 0.1      # evidence above this is read as "slippery"
 
 
@@ -50,12 +49,17 @@ class MemoryPlanThrottle:
     """Plans each bend for the grip its memory entry suggests: icy (0.5) if the
     shown evidence says slippery, dry (1.0) if it says grippy, and the
     baseline's hedge (0.70) where the entry is invalid. Reads only the two
-    bends the observation shows, so with masked memory it IS the baseline plan."""
+    bends the observation shows, so with masked memory it IS the baseline plan.
+
+    Every believed grip other than the hedge is planned at ``margin`` times its value."""
+
+    margin = MARGIN
 
     def __init__(self, track: Track, unknown: float = 0.70, icy: float = 0.5, dry: float = 1.0):
         self.track, self.unknown, self.icy, self.dry = track, unknown, icy, dry
         self.zones = GripMemory(track)
         self.name = "memory plan (scripted)"
+        self._curvature = track.curvature.tolist()
         self._plans: dict[tuple, list[float]] = {}
 
     def reset(self) -> None:
@@ -67,7 +71,7 @@ class MemoryPlanThrottle:
         changed = False
         for bend, ev, ok in ((i, obs[_I["bend_evidence"]], obs[_I["bend_valid"]]),
                              (j, obs[_I["next_bend_evidence"]], obs[_I["next_bend_valid"]])):
-            mu = (self.icy if ev > ICE_EVIDENCE else self.dry) if ok > 0.5 else self.unknown
+            mu = self._believed_grip(bend, ev, ok)
             if self.belief[bend] != mu:
                 self.belief[bend], changed = mu, True
         if changed:
@@ -78,6 +82,12 @@ class MemoryPlanThrottle:
         accel = (target - v) / 0.25 + p.drag * v * v
         return quantise(accel / (p.drive if accel > 0 else p.brake))
 
+    def _believed_grip(self, bend: int, evidence: float, valid: float) -> float:
+        """The grip to plan ``bend`` for, from the memory entry the observation shows."""
+        if valid > 0.5:
+            return self.icy if evidence > ICE_EVIDENCE else self.dry
+        return self.unknown
+
     def _plan_for(self, belief: tuple) -> list[float]:
         if belief in self._plans:
             return self._plans[belief]
@@ -86,8 +96,8 @@ class MemoryPlanThrottle:
         for (a, b), m in zip(self.zones.bounds, belief):
             for k in range(int(a / t.ds), min(int(b / t.ds) + 1, t.n)):
                 mu[k] = m
-        budget = [p.gravity * m * (1.0 if m == self.unknown else MARGIN) for m in mu]
-        plan = speed_plan(t._k, budget, t.ds)
+        budget = [p.gravity * m * (1.0 if m == self.unknown else self.margin) for m in mu]
+        plan = speed_plan(self._curvature, budget, t.ds)
         self._plans[belief] = plan
         return plan
 
@@ -113,6 +123,8 @@ class TrustPlanThrottle(MemoryPlanThrottle):
     only, never grip. SCRIPTED.
     """
 
+    margin = 1.0        # planned grips are used as they are: the margin is already in m_dry and m_icy
+
     def __init__(self, track: Track, m_dry: float, m_icy: float, react: bool = False,
                  unknown: float = 0.70, react_ticks: int = REACT_TICKS,
                  react_shortfall: float = REACT_SHORTFALL):
@@ -131,22 +143,13 @@ class TrustPlanThrottle(MemoryPlanThrottle):
             self._lap, self._felt, self._streak = snap.lap, {}, []
         if self.react:
             self._sense(obs, snap)
-        i, j, _, _ = self.zones.upcoming(snap.s)
-        changed = False
-        for bend, ev, ok in ((i, obs[_I["bend_evidence"]], obs[_I["bend_valid"]]),
-                             (j, obs[_I["next_bend_evidence"]], obs[_I["next_bend_valid"]])):
-            if bend in self._felt:
-                mu = self._felt[bend]
-            else:
-                mu = (self.icy if ev > ICE_EVIDENCE else self.dry) if ok > 0.5 else self.unknown
-            if self.belief[bend] != mu:
-                self.belief[bend], changed = mu, True
-        if changed:
-            self._plan = self._plan_for(tuple(self.belief))
-        t, p, v = self.track, PARAMS, snap.speed
-        target = self._plan[int(((snap.s + v * 0.25) % t.length) / t.ds) % t.n]
-        accel = (target - v) / 0.25 + p.drag * v * v
-        return quantise(accel / (p.drive if accel > 0 else p.brake))
+        return super().act(obs, snap)
+
+    def _believed_grip(self, bend: int, evidence: float, valid: float) -> float:
+        """Ice felt on this lap overrides the memory entry."""
+        if bend in self._felt:
+            return self._felt[bend]
+        return super()._believed_grip(bend, evidence, valid)
 
     def _sense(self, obs, snap) -> None:
         bend = self.zones.bend_at(snap.s)
@@ -162,16 +165,3 @@ class TrustPlanThrottle(MemoryPlanThrottle):
         if len(self._streak) >= self.react_ticks and bend not in self._felt:
             felt_mu = 1.0 - sum(self._streak) / len(self._streak)
             self._felt[bend] = min(self.unknown, max(0.2, MARGIN * felt_mu))
-
-    def _plan_for(self, belief: tuple) -> list[float]:
-        """Planned grips are used as they are: the margin is already inside m_dry and m_icy."""
-        if belief in self._plans:
-            return self._plans[belief]
-        t, p = self.track, PARAMS
-        mu = [self.unknown] * t.n
-        for (a, b), m in zip(self.zones.bounds, belief):
-            for k in range(int(a / t.ds), min(int(b / t.ds) + 1, t.n)):
-                mu[k] = m
-        plan = speed_plan(t._k, [p.gravity * m for m in mu], t.ds)
-        self._plans[belief] = plan
-        return plan

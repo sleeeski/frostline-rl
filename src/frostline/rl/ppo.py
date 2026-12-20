@@ -1,4 +1,4 @@
-"""PPO for the throttle-only environment, written by hand to learn PyTorch.
+"""PPO for the throttle-only environment.
 
 The pieces, in the order one training iteration uses them:
     Agent            actor (3 action scores) and critic (value), two separate MLPs

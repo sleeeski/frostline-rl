@@ -1,6 +1,6 @@
 # Miscalibrated trust: what a driver tuned for one memory reliability loses in another
 
-Hand-tuned (SCRIPTED) trust plans from the sweep (`docs/results/normative.md`); no new races (`scripts/miscalibration.py`). Row: the chance of the ice moving the plan was tuned for. Column: the chance it races. Entry: seconds per 5-lap race lost against the plan tuned for that column (± paired SE). Plans are chosen on the 32 even-numbered races and timed on the 32 odd-numbered ones, so choosing and measuring never share a race; small negative entries are noise. The diagonal is 0 by definition.
+Hand-tuned (SCRIPTED) trust plans from the sweep (`docs/results/normative.md`); no new races (`scripts/miscalibration.py`). Row: the chance of the ice moving the plan was tuned for. Column: the chance it races. Entry: seconds per 5-lap race lost against the plan tuned for that column (± paired SE). Plans are chosen on the 32 even-numbered races and timed on the 32 odd-numbered ones; the slip detector's thresholds were tuned on all 64, so for reacting drivers choosing and timing are not fully separate. Small negative entries are noise. The diagonal is 0 by definition.
 
 ## Plan only (no reacting)
 
